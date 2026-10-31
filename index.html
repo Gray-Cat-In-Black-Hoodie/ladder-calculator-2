@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TB ⚔️ Калькулятор 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        tbGold: '#e5b842',
+                        tbGoldHover: '#d4a329',
+                        tbDarkBg: '#121318',
+                        tbDarkCard: '#1d1f27',
+                        tbDarkInput: '#2a2d38',
+                        tbBorderDark: '#363a48'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            touch-action: manipulation;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 3px;
+        }
+        /* Touch friendly height */
+        .touch-btn {
+            min-height: 44px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-tbDarkBg text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 flex justify-center selection:bg-tbGold selection:text-black">
+
+    <!-- App Container (Narrow Vertical Viewport) -->
+    <div class="w-full max-w-[440px] min-h-screen bg-white dark:bg-tbDarkCard shadow-2xl flex flex-col relative overflow-hidden border-x border-slate-200 dark:border-tbBorderDark">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-20 bg-slate-100/90 dark:bg-tbDarkCard/90 backdrop-blur-md px-4 py-3 border-b border-slate-200 dark:border-tbBorderDark flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <h1 class="font-bold text-lg tracking-wide text-slate-900 dark:text-tbGold">TB ⚔️ Калькулятор 2</h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-tbDarkInput text-slate-700 dark:text-amber-400 flex items-center justify-center hover:opacity-80 transition-all touch-btn" title="Сменить тему">
+                    <i class="fa-solid fa-moon text-lg dark:hidden"></i>
+                    <i class="fa-solid fa-sun text-lg hidden dark:block"></i>
+                </button>
+                <!-- Help Button -->
+                <button id="openHelpBtn" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-tbDarkInput text-slate-700 dark:text-slate-200 flex items-center justify-center hover:opacity-80 transition-all touch-btn" title="Справка">
+                    <i class="fa-solid fa-circle-question text-lg"></i>
+                </button>
+                <!-- Settings Button -->
+                <button id="openSettingsBtn" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-tbDarkInput text-slate-700 dark:text-slate-200 flex items-center justify-center hover:opacity-80 transition-all touch-btn" title="Настройки HP">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 space-y-4 overflow-y-auto">
+            
+            <!-- Top Controls Panel -->
+            <section class="bg-slate-50 dark:bg-tbDarkInput p-3.5 rounded-2xl border border-slate-200 dark:border-tbBorderDark space-y-3 shadow-sm">
+                <!-- Leadership Row -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Лидерство
+                        </label>
+                        <input type="number" id="totalLeadership" value="100000" step="100" min="0"
+                            class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-bold text-base focus:outline-none focus:ring-2 focus:ring-tbGold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Остаток
+                        </label>
+                        <input type="text" id="remLeadership" readonly value="0"
+                            class="w-full h-11 px-3 bg-slate-200/70 dark:bg-tbDarkCard/50 border border-slate-200 dark:border-tbBorderDark rounded-xl text-slate-600 dark:text-slate-400 font-semibold text-base focus:outline-none cursor-default">
+                    </div>
+                </div>
+
+                <!-- Modifiers Row -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Интервал (%)
+                        </label>
+                        <select id="hpStepPercent"
+                            class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-tbGold">
+                            <option value="1">1 %</option>
+                            <option value="2">2 %</option>
+                            <option value="3">3 %</option>
+                            <option value="4">4 %</option>
+                            <option value="5" selected>5 %</option>
+                            <option value="6">6 %</option>
+                            <option value="7">7 %</option>
+                            <option value="8">8 %</option>
+                            <option value="9">9 %</option>
+                            <option value="10">10 %</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Округление
+                        </label>
+                        <select id="roundMode"
+                            class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-tbGold">
+                            <option value="none" selected>Нет</option>
+                            <option value="10">До 10</option>
+                            <option value="100">До 100</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Troop Selector Sections -->
+            <section class="space-y-3">
+                <!-- Guards Selector -->
+                <div class="bg-slate-50 dark:bg-tbDarkInput p-3.5 rounded-2xl border border-slate-200 dark:border-tbBorderDark space-y-2">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            Гвардейцы
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1" id="guardsButtons">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Specialists Selector -->
+                <div class="bg-slate-50 dark:bg-tbDarkInput p-3.5 rounded-2xl border border-slate-200 dark:border-tbBorderDark space-y-2">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            Специалисты
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5" id="specsButtons">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ladder Results Output -->
+            <section class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Итоговая Лесенка
+                    </span>
+                </div>
+
+                <!-- Result Cards List -->
+                <div id="resultsList" class="space-y-2 min-h-[140px]">
+                    <!-- Dynamic Rows Rendered Here -->
+                </div>
+
+                <!-- Copy Result Button -->
+                <button id="copyBtn" class="w-full touch-btn bg-tbGold hover:bg-tbGoldHover text-slate-950 font-bold rounded-xl py-3 px-4 shadow-lg shadow-tbGold/10 transition-all flex items-center justify-center space-x-2 active:scale-[0.98]">
+                    <i class="fa-regular fa-copy text-lg"></i>
+                    <span>Скопировать результат</span>
+                </button>
+            </section>
+
+            <!-- Footer Small Text -->
+            <footer class="pt-2 pb-4 text-center">
+                <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-tight">
+                    😼 Gray Cat In Black Hoodie<br>
+                    not simple ladder calculator v.1
+                </p>
+            </footer>
+        </main>
+
+        <!-- Global Overlay for Drawers -->
+        <div id="drawerOverlay" class="absolute inset-0 bg-black/60 z-30 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+        <!-- Side Drawer: Settings Panel -->
+        <aside id="settingsDrawer" class="absolute top-0 right-0 bottom-0 w-[85%] max-w-[360px] bg-white dark:bg-tbDarkCard z-40 transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col border-l border-slate-200 dark:border-tbBorderDark">
+            <!-- Drawer Header -->
+            <div class="p-4 border-b border-slate-200 dark:border-tbBorderDark flex items-center justify-between bg-slate-50 dark:bg-tbDarkInput">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-heart-pulse text-red-500"></i>
+                    <h2 class="font-bold text-slate-900 dark:text-white text-base">Бонусы Здоровья (HP)</h2>
+                </div>
+                <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-tbDarkCard text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Inputs Body -->
+            <div class="flex-1 p-4 space-y-4 overflow-y-auto">
+                <div class="space-y-3">
+                    <!-- Melee -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Пехота, %
+                        </label>
+                        <input type="number" id="bonusMelee" value="0" min="0" step="1"
+                            class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+                    <!-- Ranged -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Стрелки, %
+                        </label>
+                        <input type="number" id="bonusRanged" value="0" min="0" step="1"
+                            class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+                    <!-- Cavalry -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Наездники, %
+                        </label>
+                        <input type="number" id="bonusCavalry" value="0" min="0" step="1"
+                            class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+                    <!-- Flying -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Летающие (Грифон), %
+                        </label>
+                        <input type="number" id="bonusFlying" value="0" min="0" step="1"
+                            class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+                    <!-- Specialists -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Специалисты, %
+                        </label>
+                        <input type="number" id="bonusSpecs" value="0" min="0" step="1"
+                            class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Apply & Close Button placed directly under inputs -->
+                <div class="pt-2">
+                    <button id="applySettingsBtn" class="w-full touch-btn bg-tbGold hover:bg-tbGoldHover text-slate-950 font-bold rounded-xl py-3 px-4 shadow transition-all">
+                        Применить и закрыть
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Side Drawer: Help Panel -->
+        <aside id="helpDrawer" class="absolute top-0 right-0 bottom-0 w-[85%] max-w-[360px] bg-white dark:bg-tbDarkCard z-40 transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col border-l border-slate-200 dark:border-tbBorderDark">
+            <!-- Drawer Header -->
+            <div class="p-4 border-b border-slate-200 dark:border-tbBorderDark flex items-center justify-between bg-slate-50 dark:bg-tbDarkInput">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-question text-tbGold"></i>
+                    <h2 class="font-bold text-slate-900 dark:text-white text-base">Справка</h2>
+                </div>
+                <button id="closeHelpBtn" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-tbDarkCard text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Content Body -->
+            <div class="flex-1 p-4 space-y-4 overflow-y-auto text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p>
+                    Лесенка рассчитывается не по количеству войск, а по их суммарному здоровью.
+                </p>
+                <p>
+                    На здоровье влияют технологии, экипировка героя и капитанов, погода и чёрт знает что ещё. Поэтому для корректного расчёта в настройках необходимо указать собственные бонусы к здоровью для каждого вида войск.
+                </p>
+                <p>
+                    Посмотреть текущий бонус можно, например, в журнале последнего боя.
+                </p>
+                <p>
+                    Параметр "Интервал" на главном экране задаёт процентный запас здоровья между соседними уровнями лесенки. Это помогает избежать случайного нарушения порядка ходов.
+                </p>
+                
+                <!-- Image Container -->
+                <div class="pt-2 pb-2">
+                    <img src="cat.jpg" alt="Cat" class="w-full h-auto rounded-2xl object-cover border border-slate-200 dark:border-tbBorderDark shadow-sm">
+                </div>
+            </div>
+        </aside>
+
+        <!-- Toast Notification Box -->
+        <div id="toast" class="absolute bottom-16 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white dark:bg-tbGold dark:text-slate-950 px-4 py-2.5 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center space-x-2">
+            <i class="fa-solid fa-circle-check text-green-400 dark:text-slate-950"></i>
+            <span id="toastMsg">Скопировано в буфер обмена!</span>
+        </div>
+
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        /**
+         * Custom Unit Display Order Matrix
+         */
+        const UNIT_ORDER = [
+            "Грифон 7",
+            "Грифон 6",
+            "Грифон 5",
+            "Конный Рыцарь 7",
+            "Всадник На Льве 7",
+            "Конный Рыцарь 6",
+            "Всадник На Льве 6",
+            "Стервятник 7",
+            "Тяжёлый Арбалетчик 7",
+            "Тяжёлый Алебардист 7",
+            "Тяжёлый Рыцарь 7",
+            "Элитный Арбалетчик 7",
+            "Всадник 5",
+            "Всадник На Льве 5",
+            "Стервятник 6",
+            "Тяжёлый Арбалетчик 6",
+            "Тяжёлый Алебардист 6",
+            "Тяжёлый Рыцарь 6",
+            "Элитный Арбалетчик 6",
+            "Всадник 4",
+            "Лучник 5",
+            "Копейщик 5",
+            "Мечник 5",
+            "Стервятник 5",
+            "Элитный Арбалетчик 5",
+            "Всадник 3",
+            "Лучник 4",
+            "Копейщик 4",
+            "Всадник 2",
+            "Лучник 3",
+            "Копейщик 3",
+            "Всадник 1",
+            "Лучник 2",
+            "Копейщик 2",
+            "Лучник 1",
+            "Копейщик 1"
+        ];
+
+        /**
+         * Game Troop Database
+         */
+        const BASE_UNITS = {
+            // Guard Tiers (G1 - G7)
+            guards: {
+                G1: [
+                    { name: "Копейщик 1", type: "melee", baseHp: 150, lead: 1 },
+                    { name: "Лучник 1", type: "ranged", baseHp: 150, lead: 1 },
+                    { name: "Всадник 1", type: "cavalry", baseHp: 300, lead: 2 }
+                ],
+                G2: [
+                    { name: "Копейщик 2", type: "melee", baseHp: 270, lead: 1 },
+                    { name: "Лучник 2", type: "ranged", baseHp: 270, lead: 1 },
+                    { name: "Всадник 2", type: "cavalry", baseHp: 540, lead: 2 }
+                ],
+                G3: [
+                    { name: "Копейщик 3", type: "melee", baseHp: 480, lead: 1 },
+                    { name: "Лучник 3", type: "ranged", baseHp: 480, lead: 1 },
+                    { name: "Всадник 3", type: "cavalry", baseHp: 960, lead: 2 }
+                ],
+                G4: [
+                    { name: "Копейщик 4", type: "melee", baseHp: 870, lead: 1 },
+                    { name: "Лучник 4", type: "ranged", baseHp: 870, lead: 1 },
+                    { name: "Всадник 4", type: "cavalry", baseHp: 1740, lead: 2 }
+                ],
+                G5: [
+                    { name: "Копейщик 5", type: "melee", baseHp: 1560, lead: 1 },
+                    { name: "Лучник 5", type: "ranged", baseHp: 1560, lead: 1 },
+                    { name: "Всадник 5", type: "cavalry", baseHp: 3150, lead: 2 },
+                    { name: "Грифон 5", type: "flying", baseHp: 30000, lead: 20 }
+                ],
+                G6: [
+                    { name: "Тяжёлый Алебардист 6", type: "melee", baseHp: 2820, lead: 1 },
+                    { name: "Тяжёлый Арбалетчик 6", type: "ranged", baseHp: 2820, lead: 1 },
+                    { name: "Конный Рыцарь 6", type: "cavalry", baseHp: 5700, lead: 2 },
+                    { name: "Грифон 6", type: "flying", baseHp: 57000, lead: 20 }
+                ],
+                G7: [
+                    { name: "Тяжёлый Алебардист 7", type: "melee", baseHp: 5100, lead: 1 },
+                    { name: "Тяжёлый Арбалетчик 7", type: "ranged", baseHp: 5100, lead: 1 },
+                    { name: "Конный Рыцарь 7", type: "cavalry", baseHp: 10200, lead: 2 },
+                    { name: "Грифон 7", type: "flying", baseHp: 102000, lead: 20 }
+                ]
+            },
+            // Specialist Tiers (S1 - S7)
+            specs: {
+                S1: [
+                    { name: "Мечник 1", type: "specs", baseHp: 150, lead: 1 }
+                ],
+                S2: [
+                    { name: "Мечник 2", type: "specs", baseHp: 270, lead: 1 }
+                ],
+                S3: [
+                    { name: "Мечник 3", type: "specs", baseHp: 480, lead: 1 }
+                ],
+                S4: [
+                    { name: "Мечник 4", type: "specs", baseHp: 870, lead: 1 }
+                ],
+                S5: [
+                    { name: "Мечник 5", type: "specs", baseHp: 1560, lead: 1 },
+                    { name: "Элитный Арбалетчик 5", type: "specs", baseHp: 1560, lead: 1 },
+                    { name: "Стервятник 5", type: "specs", baseHp: 1560, lead: 1 },
+                    { name: "Всадник На Льве 5", type: "specs", baseHp: 3150, lead: 2 }
+                ],
+                S6: [
+                    { name: "Элитный Арбалетчик 6", type: "specs", baseHp: 2820, lead: 1 },
+                    { name: "Стервятник 6", type: "specs", baseHp: 2820, lead: 1 },
+                    { name: "Всадник На Льве 6", type: "specs", baseHp: 5700, lead: 2 }
+                ],
+                S7: [
+                    { name: "Элитный Арбалетчик 7", type: "specs", baseHp: 5100, lead: 1 },
+                    { name: "Стервятник 7", type: "specs", baseHp: 5100, lead: 1 },
+                    { name: "Всадник На Льве 7", type: "specs", baseHp: 10200, lead: 2 }
+                ]
+            }
+        };
+
+        // Application State
+        let state = {
+            theme: 'dark',
+            leadership: 100000,
+            hpStep: 5,
+            roundMode: 'none',
+            selectedGuards: ['G4', 'G5'],
+            selectedSpecs: ['S5'],
+            bonuses: {
+                melee: 0,
+                ranged: 0,
+                cavalry: 0,
+                flying: 0,
+                specs: 0
+            }
+        };
+
+        // DOM Elements
+        const el = {
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            openSettingsBtn: document.getElementById('openSettingsBtn'),
+            closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+            openHelpBtn: document.getElementById('openHelpBtn'),
+            closeHelpBtn: document.getElementById('closeHelpBtn'),
+            applySettingsBtn: document.getElementById('applySettingsBtn'),
+            settingsDrawer: document.getElementById('settingsDrawer'),
+            helpDrawer: document.getElementById('helpDrawer'),
+            drawerOverlay: document.getElementById('drawerOverlay'),
+            
+            totalLeadership: document.getElementById('totalLeadership'),
+            remLeadership: document.getElementById('remLeadership'),
+            hpStepPercent: document.getElementById('hpStepPercent'),
+            roundMode: document.getElementById('roundMode'),
+            
+            guardsButtons: document.getElementById('guardsButtons'),
+            specsButtons: document.getElementById('specsButtons'),
+            
+            bonusMelee: document.getElementById('bonusMelee'),
+            bonusRanged: document.getElementById('bonusRanged'),
+            bonusCavalry: document.getElementById('bonusCavalry'),
+            bonusFlying: document.getElementById('bonusFlying'),
+            bonusSpecs: document.getElementById('bonusSpecs'),
+            
+            resultsList: document.getElementById('resultsList'),
+            copyBtn: document.getElementById('copyBtn'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toastMsg')
+        };
+
+        // Initialize Application
+        function init() {
+            loadLocalStorage();
+            applyTheme();
+            renderSelectors();
+            syncInputsFromState();
+            bindEvents();
+            calculateLadder();
+        }
+
+        // Local Storage Handling
+        function loadLocalStorage() {
+            try {
+                const saved = localStorage.getItem('tb_ladder_calc_config');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    if (!state.bonuses.flying) state.bonuses.flying = 0;
+                }
+            } catch (e) {
+                console.error('Failed to load local storage', e);
+            }
+        }
+
+        function saveLocalStorage() {
+            try {
+                localStorage.setItem('tb_ladder_calc_config', JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save local storage', e);
+            }
+        }
+
+        // Theme Management
+        function applyTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        // Sync inputs with state
+        function syncInputsFromState() {
+            el.totalLeadership.value = state.leadership;
+            el.hpStepPercent.value = state.hpStep;
+            el.roundMode.value = state.roundMode;
+
+            el.bonusMelee.value = state.bonuses.melee;
+            el.bonusRanged.value = state.bonuses.ranged;
+            el.bonusCavalry.value = state.bonuses.cavalry;
+            el.bonusFlying.value = state.bonuses.flying;
+            el.bonusSpecs.value = state.bonuses.specs;
+        }
+
+        // Render Guard / Spec Toggle Buttons
+        function renderSelectors() {
+            // Guards G1 - G7
+            el.guardsButtons.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const key = 'G' + i;
+                const isSelected = state.selectedGuards.includes(key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `touch-btn py-2 text-xs font-bold rounded-xl border transition-all ${
+                    isSelected
+                        ? 'bg-tbGold text-slate-950 border-tbGold shadow-sm'
+                        : 'bg-white dark:bg-tbDarkCard text-slate-600 dark:text-slate-400 border-slate-200 dark:border-tbBorderDark hover:border-tbGold/50'
+                }`;
+                btn.textContent = key;
+                btn.onclick = () => {
+                    if (isSelected) {
+                        state.selectedGuards = state.selectedGuards.filter(k => k !== key);
+                    } else {
+                        state.selectedGuards.push(key);
+                    }
+                    saveLocalStorage();
+                    renderSelectors();
+                    calculateLadder();
+                };
+                el.guardsButtons.appendChild(btn);
+            }
+
+            // Specs S1 - S7
+            el.specsButtons.innerHTML = '';
+            el.specsButtons.className = 'grid grid-cols-7 gap-1';
+            for (let i = 1; i <= 7; i++) {
+                const key = 'S' + i;
+                const isSelected = state.selectedSpecs.includes(key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `touch-btn py-2 text-xs font-bold rounded-xl border transition-all ${
+                    isSelected
+                        ? 'bg-tbGold text-slate-950 border-tbGold shadow-sm'
+                        : 'bg-white dark:bg-tbDarkCard text-slate-600 dark:text-slate-400 border-slate-200 dark:border-tbBorderDark hover:border-tbGold/50'
+                }`;
+                btn.textContent = key;
+                btn.onclick = () => {
+                    if (isSelected) {
+                        state.selectedSpecs = state.selectedSpecs.filter(k => k !== key);
+                    } else {
+                        state.selectedSpecs.push(key);
+                    }
+                    saveLocalStorage();
+                    renderSelectors();
+                    calculateLadder();
+                };
+                el.specsButtons.appendChild(btn);
+            }
+        }
+
+        // Event Listeners
+        function bindEvents() {
+            el.themeToggleBtn.onclick = () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                applyTheme();
+                saveLocalStorage();
+            };
+
+            el.openSettingsBtn.onclick = openSettingsDrawer;
+            el.closeSettingsBtn.onclick = closeAllDrawers;
+            
+            el.openHelpBtn.onclick = openHelpDrawer;
+            el.closeHelpBtn.onclick = closeAllDrawers;
+
+            el.drawerOverlay.onclick = closeAllDrawers;
+            
+            el.applySettingsBtn.onclick = () => {
+                state.bonuses.melee = parseFloat(el.bonusMelee.value) || 0;
+                state.bonuses.ranged = parseFloat(el.bonusRanged.value) || 0;
+                state.bonuses.cavalry = parseFloat(el.bonusCavalry.value) || 0;
+                state.bonuses.flying = parseFloat(el.bonusFlying.value) || 0;
+                state.bonuses.specs = parseFloat(el.bonusSpecs.value) || 0;
+                
+                saveLocalStorage();
+                closeAllDrawers();
+                calculateLadder();
+            };
+
+            el.totalLeadership.oninput = () => {
+                state.leadership = Math.max(0, parseFloat(el.totalLeadership.value) || 0);
+                saveLocalStorage();
+                calculateLadder();
+            };
+
+            el.hpStepPercent.onchange = () => {
+                state.hpStep = parseFloat(el.hpStepPercent.value) || 5;
+                saveLocalStorage();
+                calculateLadder();
+            };
+
+            el.roundMode.onchange = () => {
+                state.roundMode = el.roundMode.value;
+                saveLocalStorage();
+                calculateLadder();
+            };
+
+            el.copyBtn.onclick = copyResultsToClipboard;
+        }
+
+        function openSettingsDrawer() {
+            el.drawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            el.settingsDrawer.classList.remove('translate-x-full');
+            el.helpDrawer.classList.add('translate-x-full');
+        }
+
+        function openHelpDrawer() {
+            el.drawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            el.helpDrawer.classList.remove('translate-x-full');
+            el.settingsDrawer.classList.add('translate-x-full');
+        }
+
+        function closeAllDrawers() {
+            el.drawerOverlay.classList.add('opacity-0', 'pointer-events-none');
+            el.settingsDrawer.classList.add('translate-x-full');
+            el.helpDrawer.classList.add('translate-x-full');
+        }
+
+        /**
+         * Calculation Logic
+         */
+        let currentCalculatedList = [];
+
+        function getUnitSortIndex(unitName) {
+            const index = UNIT_ORDER.indexOf(unitName);
+            return index !== -1 ? index : 999;
+        }
+
+        function calculateLadder() {
+            const availableLeadership = state.leadership;
+            if (availableLeadership <= 0) {
+                renderResults([], 0);
+                return;
+            }
+
+            let activeTiers = [];
+
+            state.selectedGuards.forEach(g => {
+                const levelNum = parseInt(g.replace('G', ''));
+                activeTiers.push({
+                    id: g,
+                    levelNum: levelNum,
+                    typeGroup: 'guard',
+                    units: BASE_UNITS.guards[g] || []
+                });
+            });
+
+            state.selectedSpecs.forEach(s => {
+                const levelNum = parseInt(s.replace('S', ''));
+                activeTiers.push({
+                    id: s,
+                    levelNum: levelNum,
+                    typeGroup: 'spec',
+                    units: BASE_UNITS.specs[s] || []
+                });
+            });
+
+            if (activeTiers.length === 0) {
+                renderResults([], 0);
+                return;
+            }
+
+            // Sort tiers: HIGHEST tier first, LOWEST tier last
+            activeTiers.sort((a, b) => b.levelNum - a.levelNum);
+
+            const stepMult = 1 + (state.hpStep / 100);
+            let currentTierMultiplier = 1.0;
+            let prevLevel = activeTiers[0].levelNum;
+
+            activeTiers.forEach(tier => {
+                if (tier.levelNum < prevLevel) {
+                    currentTierMultiplier *= stepMult;
+                    prevLevel = tier.levelNum;
+                }
+                tier.hpRatio = currentTierMultiplier;
+            });
+
+            // Effective HP per unit
+            activeTiers.forEach(tier => {
+                tier.units.forEach(u => {
+                    const bPercent = state.bonuses[u.type] || 0;
+                    u.effectiveHp = u.baseHp * (1 + bPercent / 100);
+                });
+            });
+
+            let totalLeadPerHpBase = 0;
+            activeTiers.forEach(tier => {
+                tier.units.forEach(u => {
+                    const leadCostPerHp = (tier.hpRatio * u.lead) / u.effectiveHp;
+                    totalLeadPerHpBase += leadCostPerHp;
+                });
+            });
+
+            if (totalLeadPerHpBase <= 0) {
+                renderResults([], 0);
+                return;
+            }
+
+            const hBase = availableLeadership / totalLeadPerHpBase;
+            let rawList = [];
+
+            activeTiers.forEach(tier => {
+                const tierTargetHp = hBase * tier.hpRatio;
+                tier.units.forEach(u => {
+                    const exactCount = tierTargetHp / u.effectiveHp;
+                    rawList.push({
+                        name: u.name,
+                        tierId: tier.id,
+                        levelNum: tier.levelNum,
+                        exactCount: exactCount,
+                        leadCost: u.lead,
+                        effectiveHp: u.effectiveHp
+                    });
+                });
+            });
+
+            // Sort according to custom UNIT_ORDER array
+            rawList.sort((a, b) => getUnitSortIndex(a.name) - getUnitSortIndex(b.name));
+
+            const roundMode = state.roundMode;
+            let finalUnits = [];
+            let usedLeadership = 0;
+
+            rawList.forEach(item => {
+                let count = item.exactCount;
+                if (roundMode === '10') {
+                    count = Math.floor(count / 10) * 10;
+                } else if (roundMode === '100') {
+                    count = Math.floor(count / 100) * 100;
+                } else {
+                    count = Math.floor(count);
+                }
+
+                if (count < 1 && item.exactCount >= 1) count = 1;
+                if (count < 0) count = 0;
+
+                const totalLead = count * item.leadCost;
+                const totalHp = count * item.effectiveHp;
+
+                usedLeadership += totalLead;
+
+                finalUnits.push({
+                    name: item.name,
+                    tierId: item.tierId,
+                    count: count,
+                    totalLead: totalLead,
+                    totalHp: Math.round(totalHp)
+                });
+            });
+
+            const remainingLeadership = Math.max(0, availableLeadership - usedLeadership);
+            currentCalculatedList = finalUnits;
+
+            renderResults(finalUnits, remainingLeadership);
+        }
+
+        // Format helper
+        function formatNum(num) {
+            return new Intl.NumberFormat('ru-RU').format(num);
+        }
+
+        // Render Results to UI
+        function renderResults(units, remainingLead) {
+            el.remLeadership.value = formatNum(remainingLead);
+            el.resultsList.innerHTML = '';
+
+            if (!units || units.length === 0) {
+                el.resultsList.innerHTML = `
+                    <div class="p-8 text-center bg-slate-50 dark:bg-tbDarkInput rounded-2xl border border-dashed border-slate-300 dark:border-tbBorderDark">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 text-2xl mb-2"></i>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            Выберите уровень гвардейцев или специалистов для расчета
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            units.forEach(u => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 dark:bg-tbDarkInput p-3 rounded-xl border border-slate-200 dark:border-tbBorderDark flex items-center justify-between shadow-sm hover:border-tbGold/40 transition-all";
+                
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-lg bg-tbGold/20 text-tbGold flex items-center justify-center font-black text-xs">
+                            ${u.tierId}
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-slate-900 dark:text-white leading-tight">
+                                ${u.name}
+                            </div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center">
+                                <i class="fa-solid fa-heart text-red-500 text-[10px] mr-1"></i>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">${formatNum(u.totalHp)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-extrabold text-base text-tbGold">
+                            ${formatNum(u.count)}
+                        </div>
+                        <div class="text-[10px] text-slate-400 font-medium">
+                            <i class="fa-solid fa-crown text-[9px] mr-0.5"></i>${formatNum(u.totalLead)}
+                        </div>
+                    </div>
+                `;
+                el.resultsList.appendChild(card);
+            });
+        }
+
+        // Clipboard Copy
+        function copyResultsToClipboard() {
+            if (!currentCalculatedList || currentCalculatedList.length === 0) {
+                showToast("Нет данных для копирования");
+                return;
+            }
+
+            let textLines = [`⚔️ Лесенка Total Battle (${formatNum(state.leadership)} лид.):`];
+            currentCalculatedList.forEach(u => {
+                if (u.count > 0) {
+                    textLines.push(`${u.name}: ${formatNum(u.count)}`);
+                }
+            });
+
+            const textToCopy = textLines.join('\n');
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast("Лесенка скопирована!");
+                }).catch(() => {
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Лесенка скопирована!");
+            } catch (err) {
+                showToast("Ошибка копирования");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            el.toastMsg.textContent = msg;
+            el.toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                el.toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2200);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
