@@ -139,7 +139,19 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Гвардейцы
                         </span>
+                        <button id="toggleGuardsTypesBtn" class="text-xs text-slate-500 hover:text-tbGold flex items-center space-x-1 px-1 py-0.5 rounded transition-colors" title="Фильтр типов">
+                            <span class="text-[11px] font-medium">Типы</span>
+                            <i id="guardsTypesIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                        </button>
                     </div>
+
+                    <!-- Expandable Guard Types Panel -->
+                    <div id="guardsTypesPanel" class="hidden pt-1 pb-1 border-t border-b border-slate-200 dark:border-tbBorderDark/60 my-1.5">
+                        <div class="grid grid-cols-4 gap-1.5" id="guardsTypeButtons">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-7 gap-1" id="guardsButtons">
                         <!-- Rendered by JS -->
                     </div>
@@ -151,8 +163,20 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             Специалисты
                         </span>
+                        <button id="toggleSpecsTypesBtn" class="text-xs text-slate-500 hover:text-tbGold flex items-center space-x-1 px-1 py-0.5 rounded transition-colors" title="Фильтр типов">
+                            <span class="text-[11px] font-medium">Типы</span>
+                            <i id="specsTypesIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                        </button>
                     </div>
-                    <div class="grid grid-cols-5 gap-1.5" id="specsButtons">
+
+                    <!-- Expandable Spec Types Panel -->
+                    <div id="specsTypesPanel" class="hidden pt-1 pb-1 border-t border-b border-slate-200 dark:border-tbBorderDark/60 my-1.5">
+                        <div class="grid grid-cols-4 gap-1.5" id="specsTypeButtons">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1" id="specsButtons">
                         <!-- Rendered by JS -->
                     </div>
                 </div>
@@ -182,7 +206,7 @@
             <footer class="pt-2 pb-4 text-center">
                 <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-tight">
                     😼 Gray Cat In Black Hoodie<br>
-                    not simple ladder calculator v.1
+                    not simple ladder calculator v.2
                 </p>
             </footer>
         </main>
@@ -272,17 +296,14 @@
 
             <!-- Drawer Content Body -->
             <div class="flex-1 p-4 space-y-4 overflow-y-auto text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                <p>
-                    Лесенка рассчитывается не по количеству войск, а по их суммарному здоровью.
+                <p class="font-semibold text-slate-800 dark:text-slate-100">
+                    Уже непростой, но всё ещё простой калькулятор лесенок.
                 </p>
                 <p>
-                    На здоровье влияют технологии, экипировка героя и капитанов, погода и чёрт знает что ещё. Поэтому для корректного расчёта в настройках необходимо указать собственные бонусы к здоровью для каждого вида войск.
+                    На уровень здоровья войск влияют изученные технологии, экипировка героя и капитанов, погода и чёрт знает что ещё. Поэтому для корректного расчёта в настройках необходимо указать собственные бонусы к здоровью для каждого вида войск.
                 </p>
                 <p>
-                    Посмотреть текущий бонус можно, например, в журнале последнего боя.
-                </p>
-                <p>
-                    Параметр "Интервал" на главном экране задаёт процентный запас здоровья между соседними уровнями лесенки. Это помогает избежать случайного нарушения порядка ходов.
+                    Посмотреть текущий бонус можно в журнале последнего боя или непосредственно перед атакой: нажать, например, на всадника. В его свойствах, в строке "Бонусы", будет указан бонус к здоровью.
                 </p>
                 
                 <!-- Image Container -->
@@ -345,6 +366,16 @@
         ];
 
         /**
+         * Troop Types Definitions & Icons
+         */
+        const TROOP_TYPES = [
+            { key: 'melee', label: 'Пехотинец', icon: '⚔️' },
+            { key: 'ranged', label: 'Стрелок', icon: '🏹' },
+            { key: 'cavalry', label: 'Наездник', icon: '🐴' },
+            { key: 'flying', label: 'Летающий', icon: '🦅' }
+        ];
+
+        /**
          * Game Troop Database
          */
         const BASE_UNITS = {
@@ -392,32 +423,34 @@
             // Specialist Tiers (S1 - S7)
             specs: {
                 S1: [
-                    { name: "Мечник 1", type: "specs", baseHp: 150, lead: 1 }
+                    { name: "Мечник 1", type: "melee", baseHp: 150, lead: 1 }
                 ],
                 S2: [
-                    { name: "Мечник 2", type: "specs", baseHp: 270, lead: 1 }
+                    { name: "Мечник 2", type: "melee", baseHp: 270, lead: 1 }
                 ],
                 S3: [
-                    { name: "Мечник 3", type: "specs", baseHp: 480, lead: 1 }
+                    { name: "Мечник 3", type: "melee", baseHp: 480, lead: 1 }
                 ],
                 S4: [
-                    { name: "Мечник 4", type: "specs", baseHp: 870, lead: 1 }
+                    { name: "Мечник 4", type: "melee", baseHp: 870, lead: 1 }
                 ],
                 S5: [
-                    { name: "Мечник 5", type: "specs", baseHp: 1560, lead: 1 },
-                    { name: "Элитный Арбалетчик 5", type: "specs", baseHp: 1560, lead: 1 },
-                    { name: "Стервятник 5", type: "specs", baseHp: 1560, lead: 1 },
-                    { name: "Всадник На Льве 5", type: "specs", baseHp: 3150, lead: 2 }
+                    { name: "Мечник 5", type: "melee", baseHp: 1560, lead: 1 },
+                    { name: "Элитный Арбалетчик 5", type: "ranged", baseHp: 1560, lead: 1 },
+                    { name: "Стервятник 5", type: "flying", baseHp: 1560, lead: 1 },
+                    { name: "Всадник На Льве 5", type: "cavalry", baseHp: 3150, lead: 2 }
                 ],
                 S6: [
-                    { name: "Элитный Арбалетчик 6", type: "specs", baseHp: 2820, lead: 1 },
-                    { name: "Стервятник 6", type: "specs", baseHp: 2820, lead: 1 },
-                    { name: "Всадник На Льве 6", type: "specs", baseHp: 5700, lead: 2 }
+                    { name: "Тяжёлый Рыцарь 6", type: "melee", baseHp: 2820, lead: 1 },
+                    { name: "Элитный Арбалетчик 6", type: "ranged", baseHp: 2820, lead: 1 },
+                    { name: "Стервятник 6", type: "flying", baseHp: 2820, lead: 1 },
+                    { name: "Всадник На Льве 6", type: "cavalry", baseHp: 5700, lead: 2 }
                 ],
                 S7: [
-                    { name: "Элитный Арбалетчик 7", type: "specs", baseHp: 5100, lead: 1 },
-                    { name: "Стервятник 7", type: "specs", baseHp: 5100, lead: 1 },
-                    { name: "Всадник На Льве 7", type: "specs", baseHp: 10200, lead: 2 }
+                    { name: "Тяжёлый Рыцарь 7", type: "melee", baseHp: 5100, lead: 1 },
+                    { name: "Элитный Арбалетчик 7", type: "ranged", baseHp: 5100, lead: 1 },
+                    { name: "Стервятник 7", type: "flying", baseHp: 5100, lead: 1 },
+                    { name: "Всадник На Льве 7", type: "cavalry", baseHp: 10200, lead: 2 }
                 ]
             }
         };
@@ -430,6 +463,8 @@
             roundMode: 'none',
             selectedGuards: ['G4', 'G5'],
             selectedSpecs: ['S5'],
+            enabledGuardTypes: ['melee', 'ranged', 'cavalry', 'flying'],
+            enabledSpecTypes: ['melee', 'ranged', 'cavalry', 'flying'],
             bonuses: {
                 melee: 0,
                 ranged: 0,
@@ -458,6 +493,16 @@
             
             guardsButtons: document.getElementById('guardsButtons'),
             specsButtons: document.getElementById('specsButtons'),
+
+            toggleGuardsTypesBtn: document.getElementById('toggleGuardsTypesBtn'),
+            guardsTypesPanel: document.getElementById('guardsTypesPanel'),
+            guardsTypesIcon: document.getElementById('guardsTypesIcon'),
+            guardsTypeButtons: document.getElementById('guardsTypeButtons'),
+
+            toggleSpecsTypesBtn: document.getElementById('toggleSpecsTypesBtn'),
+            specsTypesPanel: document.getElementById('specsTypesPanel'),
+            specsTypesIcon: document.getElementById('specsTypesIcon'),
+            specsTypeButtons: document.getElementById('specsTypeButtons'),
             
             bonusMelee: document.getElementById('bonusMelee'),
             bonusRanged: document.getElementById('bonusRanged'),
@@ -476,6 +521,7 @@
             loadLocalStorage();
             applyTheme();
             renderSelectors();
+            renderTypeFilterButtons();
             syncInputsFromState();
             bindEvents();
             calculateLadder();
@@ -488,7 +534,9 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     state = { ...state, ...parsed };
-                    if (!state.bonuses.flying) state.bonuses.flying = 0;
+                    if (state.bonuses.specs === undefined) state.bonuses.specs = 0;
+                    if (!state.enabledGuardTypes) state.enabledGuardTypes = ['melee', 'ranged', 'cavalry', 'flying'];
+                    if (!state.enabledSpecTypes) state.enabledSpecTypes = ['melee', 'ranged', 'cavalry', 'flying'];
                 }
             } catch (e) {
                 console.error('Failed to load local storage', e);
@@ -523,6 +571,61 @@
             el.bonusCavalry.value = state.bonuses.cavalry;
             el.bonusFlying.value = state.bonuses.flying;
             el.bonusSpecs.value = state.bonuses.specs;
+        }
+
+        // Render Type Filter Buttons inside expandable panels
+        function renderTypeFilterButtons() {
+            // Guard Type Buttons
+            el.guardsTypeButtons.innerHTML = '';
+            TROOP_TYPES.forEach(t => {
+                const isActive = state.enabledGuardTypes.includes(t.key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `py-1.5 px-2 text-xs font-bold rounded-lg border transition-all flex items-center justify-center space-x-1 ${
+                    isActive
+                        ? 'bg-amber-500/20 text-slate-900 dark:text-tbGold border-tbGold/60 shadow-sm'
+                        : 'bg-slate-200/50 dark:bg-tbDarkCard text-slate-400 dark:text-slate-600 border-slate-300 dark:border-tbBorderDark line-through opacity-60'
+                }`;
+                btn.innerHTML = `<span>${t.icon}</span>`;
+                btn.title = t.label;
+                btn.onclick = () => {
+                    if (isActive) {
+                        state.enabledGuardTypes = state.enabledGuardTypes.filter(k => k !== t.key);
+                    } else {
+                        state.enabledGuardTypes.push(t.key);
+                    }
+                    saveLocalStorage();
+                    renderTypeFilterButtons();
+                    calculateLadder();
+                };
+                el.guardsTypeButtons.appendChild(btn);
+            });
+
+            // Spec Type Buttons
+            el.specsTypeButtons.innerHTML = '';
+            TROOP_TYPES.forEach(t => {
+                const isActive = state.enabledSpecTypes.includes(t.key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `py-1.5 px-2 text-xs font-bold rounded-lg border transition-all flex items-center justify-center space-x-1 ${
+                    isActive
+                        ? 'bg-amber-500/20 text-slate-900 dark:text-tbGold border-tbGold/60 shadow-sm'
+                        : 'bg-slate-200/50 dark:bg-tbDarkCard text-slate-400 dark:text-slate-600 border-slate-300 dark:border-tbBorderDark line-through opacity-60'
+                }`;
+                btn.innerHTML = `<span>${t.icon}</span>`;
+                btn.title = t.label;
+                btn.onclick = () => {
+                    if (isActive) {
+                        state.enabledSpecTypes = state.enabledSpecTypes.filter(k => k !== t.key);
+                    } else {
+                        state.enabledSpecTypes.push(t.key);
+                    }
+                    saveLocalStorage();
+                    renderTypeFilterButtons();
+                    calculateLadder();
+                };
+                el.specsTypeButtons.appendChild(btn);
+            });
         }
 
         // Render Guard / Spec Toggle Buttons
@@ -587,6 +690,28 @@
                 state.theme = state.theme === 'dark' ? 'light' : 'dark';
                 applyTheme();
                 saveLocalStorage();
+            };
+
+            el.toggleGuardsTypesBtn.onclick = () => {
+                const isHidden = el.guardsTypesPanel.classList.contains('hidden');
+                if (isHidden) {
+                    el.guardsTypesPanel.classList.remove('hidden');
+                    el.guardsTypesIcon.classList.add('rotate-180');
+                } else {
+                    el.guardsTypesPanel.classList.add('hidden');
+                    el.guardsTypesIcon.classList.remove('rotate-180');
+                }
+            };
+
+            el.toggleSpecsTypesBtn.onclick = () => {
+                const isHidden = el.specsTypesPanel.classList.contains('hidden');
+                if (isHidden) {
+                    el.specsTypesPanel.classList.remove('hidden');
+                    el.specsTypesIcon.classList.add('rotate-180');
+                } else {
+                    el.specsTypesPanel.classList.add('hidden');
+                    el.specsTypesIcon.classList.remove('rotate-180');
+                }
             };
 
             el.openSettingsBtn.onclick = openSettingsDrawer;
@@ -667,24 +792,40 @@
 
             let activeTiers = [];
 
+            // Process Guards with type filters applied
             state.selectedGuards.forEach(g => {
                 const levelNum = parseInt(g.replace('G', ''));
-                activeTiers.push({
-                    id: g,
-                    levelNum: levelNum,
-                    typeGroup: 'guard',
-                    units: BASE_UNITS.guards[g] || []
-                });
+                const rawUnits = BASE_UNITS.guards[g] || [];
+                const filteredUnits = rawUnits
+                    .filter(u => state.enabledGuardTypes.includes(u.type))
+                    .map(u => ({ ...u })); // Deep copy to prevent mutating base objects
+                
+                if (filteredUnits.length > 0) {
+                    activeTiers.push({
+                        id: g,
+                        levelNum: levelNum,
+                        typeGroup: 'guard',
+                        units: filteredUnits
+                    });
+                }
             });
 
+            // Process Specs with type filters applied
             state.selectedSpecs.forEach(s => {
                 const levelNum = parseInt(s.replace('S', ''));
-                activeTiers.push({
-                    id: s,
-                    levelNum: levelNum,
-                    typeGroup: 'spec',
-                    units: BASE_UNITS.specs[s] || []
-                });
+                const rawUnits = BASE_UNITS.specs[s] || [];
+                const filteredUnits = rawUnits
+                    .filter(u => state.enabledSpecTypes.includes(u.type))
+                    .map(u => ({ ...u })); // Deep copy to prevent mutating base objects
+
+                if (filteredUnits.length > 0) {
+                    activeTiers.push({
+                        id: s,
+                        levelNum: levelNum,
+                        typeGroup: 'spec',
+                        units: filteredUnits
+                    });
+                }
             });
 
             if (activeTiers.length === 0) {
@@ -707,10 +848,15 @@
                 tier.hpRatio = currentTierMultiplier;
             });
 
-            // Effective HP per unit
+            // Calculate Effective HP independently for each copy without shared mutation
             activeTiers.forEach(tier => {
                 tier.units.forEach(u => {
-                    const bPercent = state.bonuses[u.type] || 0;
+                    let bPercent = 0;
+                    if (tier.typeGroup === 'spec') {
+                        bPercent = state.bonuses.specs || 0;
+                    } else {
+                        bPercent = state.bonuses[u.type] || 0;
+                    }
                     u.effectiveHp = u.baseHp * (1 + bPercent / 100);
                 });
             });
