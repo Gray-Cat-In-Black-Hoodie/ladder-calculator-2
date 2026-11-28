@@ -206,7 +206,7 @@
             <footer class="pt-2 pb-4 text-center">
                 <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-tight">
                     😼 Gray Cat In Black Hoodie<br>
-                    not simple ladder calculator v.2
+                    not simple ladder calculator v.2.3
                 </p>
             </footer>
         </main>
@@ -324,62 +324,62 @@
     <!-- Application Script -->
     <script>
         /**
-         * Custom Unit Display Order Matrix (Tier Grouped: 7 to 1)
+         * Custom Unit Display Order Matrix (Tier Grouped: 7 to 1, Griffin -> Guards -> Specs)
          */
         const UNIT_ORDER = [
             // Tier 7
             "Грифон 7",
             "Конный Рыцарь 7",
-            "Всадник На Льве 7",
-            "Стервятник 7",
             "Тяжёлый Арбалетчик 7",
             "Тяжёлый Алебардист 7",
-            "Тяжёлый Рыцарь 7",
+            "Стервятник 7",
+            "Всадник На Льве 7",
             "Элитный Арбалетчик 7",
+            "Тяжёлый Рыцарь 7",
 
             // Tier 6
             "Грифон 6",
             "Конный Рыцарь 6",
-            "Всадник На Льве 6",
-            "Стервятник 6",
             "Тяжёлый Арбалетчик 6",
             "Тяжёлый Алебардист 6",
-            "Тяжёлый Рыцарь 6",
+            "Стервятник 6",
+            "Всадник На Льве 6",
             "Элитный Арбалетчик 6",
+            "Тяжёлый Рыцарь 6",
 
             // Tier 5
             "Грифон 5",
             "Всадник 5",
-            "Всадник На Льве 5",
-            "Стервятник 5",
-            "Элитный Арбалетчик 5",
-            "Мечник 5",
             "Лучник 5",
             "Копейщик 5",
+            "Стервятник 5",
+            "Всадник На Льве 5",
+            "Элитный Арбалетчик 5",
+            "Мечник 5",
 
             // Tier 4
             "Всадник 4",
-            "Мечник 4",
             "Лучник 4",
             "Копейщик 4",
+            "Мечник 4",
 
             // Tier 3
             "Всадник 3",
-            "Мечник 3",
             "Лучник 3",
             "Копейщик 3",
+            "Мечник 3",
 
             // Tier 2
             "Всадник 2",
-            "Мечник 2",
             "Лучник 2",
             "Копейщик 2",
+            "Мечник 2",
 
             // Tier 1
             "Всадник 1",
-            "Мечник 1",
             "Лучник 1",
-            "Копейщик 1"
+            "Копейщик 1",
+            "Мечник 1"
         ];
 
         /**
@@ -815,7 +815,7 @@
                 const rawUnits = BASE_UNITS.guards[g] || [];
                 const filteredUnits = rawUnits
                     .filter(u => state.enabledGuardTypes.includes(u.type))
-                    .map(u => ({ ...u })); // Deep copy to prevent mutating base objects
+                    .map(u => ({ ...u }));
                 
                 if (filteredUnits.length > 0) {
                     activeTiers.push({
@@ -833,7 +833,7 @@
                 const rawUnits = BASE_UNITS.specs[s] || [];
                 const filteredUnits = rawUnits
                     .filter(u => state.enabledSpecTypes.includes(u.type))
-                    .map(u => ({ ...u })); // Deep copy to prevent mutating base objects
+                    .map(u => ({ ...u }));
 
                 if (filteredUnits.length > 0) {
                     activeTiers.push({
@@ -865,7 +865,7 @@
                 tier.hpRatio = currentTierMultiplier;
             });
 
-            // Calculate Effective HP independently for each copy without shared mutation
+            // Calculate Effective HP independently
             activeTiers.forEach(tier => {
                 tier.units.forEach(u => {
                     let bPercent = 0;
