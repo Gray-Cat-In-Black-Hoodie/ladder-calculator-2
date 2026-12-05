@@ -105,28 +105,27 @@
                         </label>
                         <select id="hpStepPercent"
                             class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-tbGold">
+                            <option value="0.2" selected>0,2 %</option>
+                            <option value="0.4">0,4 %</option>
+                            <option value="0.6">0,6 %</option>
+                            <option value="0.8">0,8 %</option>
                             <option value="1">1 %</option>
-                            <option value="2">2 %</option>
-                            <option value="3">3 %</option>
-                            <option value="4">4 %</option>
-                            <option value="5" selected>5 %</option>
-                            <option value="6">6 %</option>
-                            <option value="7">7 %</option>
-                            <option value="8">8 %</option>
-                            <option value="9">9 %</option>
-                            <option value="10">10 %</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                             Округление
                         </label>
-                        <select id="roundMode"
-                            class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-tbGold">
-                            <option value="none" selected>Нет</option>
-                            <option value="10">До 10</option>
-                            <option value="100">До 100</option>
-                        </select>
+                        <div class="grid grid-cols-2 gap-1.5 h-11">
+                            <button type="button" id="roundNoBtn"
+                                class="h-full px-2 rounded-xl border text-xs font-bold transition-all">
+                                Нет
+                            </button>
+                            <button type="button" id="roundYesBtn"
+                                class="h-full px-2 rounded-xl border text-xs font-bold transition-all">
+                                Да
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -206,7 +205,7 @@
             <footer class="pt-2 pb-4 text-center">
                 <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-tight">
                     😼 Gray Cat In Black Hoodie<br>
-                    not simple ladder calculator v.2.3
+                    not simple ladder calculator v.3.0
                 </p>
             </footer>
         </main>
@@ -300,10 +299,13 @@
                     Уже непростой, но всё ещё простой калькулятор лесенок.
                 </p>
                 <p>
-                    На уровень здоровья войск влияют изученные технологии, экипировка героя и капитанов, погода и чёрт знает что ещё. Поэтому для корректного расчёта в настройках необходимо указать собственные бонусы к здоровью для каждого вида войск.
+                    Порядок ходов рассчитывается на основе суммарного здоровья каждого вида войск.
                 </p>
                 <p>
-                    Посмотреть текущий бонус можно в журнале последнего боя или непосредственно перед атакой: нажать, например, на всадника. В его свойствах, в строке "Бонусы", будет указан бонус к здоровью.
+                    На здоровье влияют изученные технологии, экипировка, погода и чёрт знает что ещё. Поэтому для корректного расчёта необходимо указать в настройках собственные бонусы к здоровью для каждого вида войск.
+                </p>
+                <p>
+                    Откройте журнал последнего боя и нажмите, например, на всадника. В свойствах, в разделе "Бонусы", будет указан текущий бонус к здоровью.
                 </p>
                 
                 <!-- Image Container -->
@@ -476,7 +478,7 @@
         let state = {
             theme: 'dark',
             leadership: 100000,
-            hpStep: 5,
+            hpStep: 0.2,
             roundMode: 'none',
             selectedGuards: ['G4', 'G5'],
             selectedSpecs: ['S5'],
@@ -506,7 +508,8 @@
             totalLeadership: document.getElementById('totalLeadership'),
             remLeadership: document.getElementById('remLeadership'),
             hpStepPercent: document.getElementById('hpStepPercent'),
-            roundMode: document.getElementById('roundMode'),
+            roundNoBtn: document.getElementById('roundNoBtn'),
+            roundYesBtn: document.getElementById('roundYesBtn'),
             
             guardsButtons: document.getElementById('guardsButtons'),
             specsButtons: document.getElementById('specsButtons'),
@@ -540,6 +543,7 @@
             renderSelectors();
             renderTypeFilterButtons();
             syncInputsFromState();
+            renderRoundButtons();
             bindEvents();
             calculateLadder();
         }
@@ -554,6 +558,14 @@
                     if (state.bonuses.specs === undefined) state.bonuses.specs = 0;
                     if (!state.enabledGuardTypes) state.enabledGuardTypes = ['melee', 'ranged', 'cavalry', 'flying'];
                     if (!state.enabledSpecTypes) state.enabledSpecTypes = ['melee', 'ranged', 'cavalry', 'flying'];
+                    if (![0.2, 0.4, 0.6, 0.8, 1].includes(parseFloat(state.hpStep))) {
+                        state.hpStep = 0.2;
+                    }
+                    if (state.roundMode === '100') {
+                        state.roundMode = '10';
+                    } else if (!['none', '10'].includes(state.roundMode)) {
+                        state.roundMode = 'none';
+                    }
                 }
             } catch (e) {
                 console.error('Failed to load local storage', e);
@@ -580,14 +592,23 @@
         // Sync inputs with state
         function syncInputsFromState() {
             el.totalLeadership.value = state.leadership;
-            el.hpStepPercent.value = state.hpStep;
-            el.roundMode.value = state.roundMode;
+            el.hpStepPercent.value = String(state.hpStep);
 
             el.bonusMelee.value = state.bonuses.melee;
             el.bonusRanged.value = state.bonuses.ranged;
             el.bonusCavalry.value = state.bonuses.cavalry;
             el.bonusFlying.value = state.bonuses.flying;
             el.bonusSpecs.value = state.bonuses.specs;
+        }
+
+        // Update Rounding Toggle Buttons State
+        function renderRoundButtons() {
+            const isNoActive = state.roundMode !== '10';
+            const activeClass = 'bg-tbGold text-slate-950 border-tbGold shadow-sm';
+            const inactiveClass = 'bg-white dark:bg-tbDarkCard text-slate-600 dark:text-slate-400 border-slate-300 dark:border-tbBorderDark hover:border-tbGold/50';
+
+            el.roundNoBtn.className = `h-full px-2 rounded-xl border text-xs font-bold transition-all ${isNoActive ? activeClass : inactiveClass}`;
+            el.roundYesBtn.className = `h-full px-2 rounded-xl border text-xs font-bold transition-all ${!isNoActive ? activeClass : inactiveClass}`;
         }
 
         // Render Type Filter Buttons inside expandable panels
@@ -758,13 +779,22 @@
             };
 
             el.hpStepPercent.onchange = () => {
-                state.hpStep = parseFloat(el.hpStepPercent.value) || 5;
+                state.hpStep = parseFloat(el.hpStepPercent.value);
+                if (Number.isNaN(state.hpStep)) state.hpStep = 0.2;
                 saveLocalStorage();
                 calculateLadder();
             };
 
-            el.roundMode.onchange = () => {
-                state.roundMode = el.roundMode.value;
+            el.roundNoBtn.onclick = () => {
+                state.roundMode = 'none';
+                renderRoundButtons();
+                saveLocalStorage();
+                calculateLadder();
+            };
+
+            el.roundYesBtn.onclick = () => {
+                state.roundMode = '10';
+                renderRoundButtons();
                 saveLocalStorage();
                 calculateLadder();
             };
@@ -800,6 +830,13 @@
             return index !== -1 ? index : 999;
         }
 
+        const TYPE_PRIORITY = {
+            melee: 0,
+            ranged: 1,
+            cavalry: 2,
+            flying: 3
+        };
+
         function calculateLadder() {
             const availableLeadership = state.leadership;
             if (availableLeadership <= 0) {
@@ -807,83 +844,69 @@
                 return;
             }
 
-            let activeTiers = [];
+            let flatUnits = [];
 
-            // Process Guards with type filters applied
+            // Collect selected guards
             state.selectedGuards.forEach(g => {
                 const levelNum = parseInt(g.replace('G', ''));
                 const rawUnits = BASE_UNITS.guards[g] || [];
-                const filteredUnits = rawUnits
+                rawUnits
                     .filter(u => state.enabledGuardTypes.includes(u.type))
-                    .map(u => ({ ...u }));
-                
-                if (filteredUnits.length > 0) {
-                    activeTiers.push({
-                        id: g,
-                        levelNum: levelNum,
-                        typeGroup: 'guard',
-                        units: filteredUnits
+                    .forEach(u => {
+                        const bPercent = state.bonuses[u.type] || 0;
+                        flatUnits.push({
+                            ...u,
+                            tierId: g,
+                            levelNum: levelNum,
+                            typeGroup: 'guard',
+                            effectiveHp: u.baseHp * (1 + bPercent / 100)
+                        });
                     });
-                }
             });
 
-            // Process Specs with type filters applied
+            // Collect selected specialists
             state.selectedSpecs.forEach(s => {
                 const levelNum = parseInt(s.replace('S', ''));
                 const rawUnits = BASE_UNITS.specs[s] || [];
-                const filteredUnits = rawUnits
+                rawUnits
                     .filter(u => state.enabledSpecTypes.includes(u.type))
-                    .map(u => ({ ...u }));
-
-                if (filteredUnits.length > 0) {
-                    activeTiers.push({
-                        id: s,
-                        levelNum: levelNum,
-                        typeGroup: 'spec',
-                        units: filteredUnits
+                    .forEach(u => {
+                        const bPercent = state.bonuses.specs || 0;
+                        flatUnits.push({
+                            ...u,
+                            tierId: s,
+                            levelNum: levelNum,
+                            typeGroup: 'spec',
+                            effectiveHp: u.baseHp * (1 + bPercent / 100)
+                        });
                     });
-                }
             });
 
-            if (activeTiers.length === 0) {
+            if (flatUnits.length === 0) {
                 renderResults([], 0);
                 return;
             }
 
-            // Sort tiers: HIGHEST tier first, LOWEST tier last
-            activeTiers.sort((a, b) => b.levelNum - a.levelNum);
+            // Single continuous HP chain from highest HP (dies first) to lowest HP (dies last):
+            // 1. Lower tier before higher tier (lower tier has higher HP)
+            // 2. Within same tier: specs before guards (specs have higher HP)
+            // 3. Within same tier & group: melee -> ranged -> cavalry -> flying
+            flatUnits.sort((a, b) => {
+                if (a.levelNum !== b.levelNum) return a.levelNum - b.levelNum;
+                if (a.typeGroup !== b.typeGroup) return a.typeGroup === 'spec' ? -1 : 1;
+                return (TYPE_PRIORITY[a.type] ?? 99) - (TYPE_PRIORITY[b.type] ?? 99);
+            });
 
             const stepMult = 1 + (state.hpStep / 100);
-            let currentTierMultiplier = 1.0;
-            let prevLevel = activeTiers[0].levelNum;
-
-            activeTiers.forEach(tier => {
-                if (tier.levelNum < prevLevel) {
-                    currentTierMultiplier *= stepMult;
-                    prevLevel = tier.levelNum;
-                }
-                tier.hpRatio = currentTierMultiplier;
-            });
-
-            // Calculate Effective HP independently
-            activeTiers.forEach(tier => {
-                tier.units.forEach(u => {
-                    let bPercent = 0;
-                    if (tier.typeGroup === 'spec') {
-                        bPercent = state.bonuses.specs || 0;
-                    } else {
-                        bPercent = state.bonuses[u.type] || 0;
-                    }
-                    u.effectiveHp = u.baseHp * (1 + bPercent / 100);
-                });
-            });
-
+            let ratio = 1.0;
             let totalLeadPerHpBase = 0;
-            activeTiers.forEach(tier => {
-                tier.units.forEach(u => {
-                    const leadCostPerHp = (tier.hpRatio * u.lead) / u.effectiveHp;
-                    totalLeadPerHpBase += leadCostPerHp;
-                });
+
+            flatUnits.forEach((u, idx) => {
+                if (idx > 0) {
+                    ratio /= stepMult;
+                }
+                u.unitHpRatio = ratio;
+                totalLeadPerHpBase += (u.unitHpRatio * u.lead) / u.effectiveHp;
             });
 
             if (totalLeadPerHpBase <= 0) {
@@ -892,21 +915,17 @@
             }
 
             const hBase = availableLeadership / totalLeadPerHpBase;
-            let rawList = [];
-
-            activeTiers.forEach(tier => {
-                const tierTargetHp = hBase * tier.hpRatio;
-                tier.units.forEach(u => {
-                    const exactCount = tierTargetHp / u.effectiveHp;
-                    rawList.push({
-                        name: u.name,
-                        tierId: tier.id,
-                        levelNum: tier.levelNum,
-                        exactCount: exactCount,
-                        leadCost: u.lead,
-                        effectiveHp: u.effectiveHp
-                    });
-                });
+            let rawList = flatUnits.map(u => {
+                const unitTargetHp = hBase * u.unitHpRatio;
+                return {
+                    name: u.name,
+                    tierId: u.tierId,
+                    typeGroup: u.typeGroup,
+                    levelNum: u.levelNum,
+                    exactCount: unitTargetHp / u.effectiveHp,
+                    leadCost: u.lead,
+                    effectiveHp: u.effectiveHp
+                };
             });
 
             // Sort according to custom UNIT_ORDER array
@@ -920,8 +939,6 @@
                 let count = item.exactCount;
                 if (roundMode === '10') {
                     count = Math.floor(count / 10) * 10;
-                } else if (roundMode === '100') {
-                    count = Math.floor(count / 100) * 100;
                 } else {
                     count = Math.floor(count);
                 }
@@ -937,6 +954,7 @@
                 finalUnits.push({
                     name: item.name,
                     tierId: item.tierId,
+                    typeGroup: item.typeGroup,
                     count: count,
                     totalLead: totalLead,
                     totalHp: Math.round(totalHp)
@@ -972,8 +990,13 @@
             }
 
             units.forEach(u => {
+                const isSpec = u.typeGroup === 'spec';
+                const cardBgClass = isSpec
+                    ? 'bg-slate-200/80 dark:bg-[#16181f] border-slate-300/90 dark:border-[#2c303d]'
+                    : 'bg-slate-50 dark:bg-tbDarkInput border-slate-200 dark:border-tbBorderDark';
+
                 const card = document.createElement('div');
-                card.className = "bg-slate-50 dark:bg-tbDarkInput p-3 rounded-xl border border-slate-200 dark:border-tbBorderDark flex items-center justify-between shadow-sm hover:border-tbGold/40 transition-all";
+                card.className = `${cardBgClass} p-3 rounded-xl border flex items-center justify-between shadow-sm hover:border-tbGold/40 transition-all`;
                 
                 card.innerHTML = `
                     <div class="flex items-center space-x-3">
@@ -1003,18 +1026,24 @@
             });
         }
 
-        // Clipboard Copy
+        // Clipboard Copy aligned with tabs relative to longest unit label
         function copyResultsToClipboard() {
-            if (!currentCalculatedList || currentCalculatedList.length === 0) {
+            const nonZeroUnits = (currentCalculatedList || []).filter(u => u.count > 0);
+            if (nonZeroUnits.length === 0) {
                 showToast("Нет данных для копирования");
                 return;
             }
 
+            const tabWidth = 4;
+            const longestLabel = "Элитный Арбалетчик 7:";
+            const targetCol = Math.ceil((longestLabel.length + 1) / tabWidth) * tabWidth;
+
             let textLines = [`⚔️ Лесенка Total Battle (${formatNum(state.leadership)} лид.):`];
-            currentCalculatedList.forEach(u => {
-                if (u.count > 0) {
-                    textLines.push(`${u.name}: ${formatNum(u.count)}`);
-                }
+            nonZeroUnits.forEach(u => {
+                const label = `${u.name}:`;
+                const nextStop = Math.ceil((label.length + 1) / tabWidth) * tabWidth;
+                const tabsCount = Math.max(1, Math.ceil((targetCol - nextStop) / tabWidth) + 1);
+                textLines.push(`${label}${'\t'.repeat(tabsCount)}${formatNum(u.count)}`);
             });
 
             const textToCopy = textLines.join('\n');
