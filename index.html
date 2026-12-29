@@ -97,6 +97,24 @@
                     </div>
                 </div>
 
+                <!-- Dominance (Превосходство) Row -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Превосходство
+                        </label>
+                        <input type="number" id="totalDominance" value="1000" step="10" min="0"
+                            class="w-full h-11 px-3 bg-white dark:bg-tbDarkCard border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-bold text-base focus:outline-none focus:ring-2 focus:ring-tbGold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                            Остаток
+                        </label>
+                        <input type="text" id="remDominance" readonly value="0"
+                            class="w-full h-11 px-3 bg-slate-200/70 dark:bg-tbDarkCard/50 border border-slate-200 dark:border-tbBorderDark rounded-xl text-slate-600 dark:text-slate-400 font-semibold text-base focus:outline-none cursor-default">
+                    </div>
+                </div>
+
                 <!-- Modifiers Row -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -179,6 +197,19 @@
                         <!-- Rendered by JS -->
                     </div>
                 </div>
+
+                <!-- Monsters Selector -->
+                <div class="bg-slate-50 dark:bg-tbDarkInput p-3.5 rounded-2xl border border-slate-200 dark:border-tbBorderDark space-y-2">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            Монстры
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1.5" id="monstersButtons">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
             </section>
 
             <!-- Ladder Results Output -->
@@ -205,7 +236,7 @@
             <footer class="pt-2 pb-4 text-center">
                 <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-tight">
                     😼 Gray Cat In Black Hoodie<br>
-                    not simple ladder calculator v.3.0
+                    not simple ladder calculator v.4.0
                 </p>
             </footer>
         </main>
@@ -268,6 +299,46 @@
                         </label>
                         <input type="number" id="bonusSpecs" value="0" min="0" step="1"
                             class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200 dark:border-tbBorderDark">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                            Монстры
+                        </div>
+                        <div class="space-y-3">
+                            <!-- Beast -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Зверь, %
+                                </label>
+                                <input type="number" id="bonusBeast" value="0" min="0" step="1"
+                                    class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                            </div>
+                            <!-- Giant -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Гигант, %
+                                </label>
+                                <input type="number" id="bonusGiant" value="0" min="0" step="1"
+                                    class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                            </div>
+                            <!-- Elemental -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Элементаль, %
+                                </label>
+                                <input type="number" id="bonusElemental" value="0" min="0" step="1"
+                                    class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                            </div>
+                            <!-- Dragon -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Дракон, %
+                                </label>
+                                <input type="number" id="bonusDragon" value="0" min="0" step="1"
+                                    class="w-full h-10 px-3 bg-slate-50 dark:bg-tbDarkInput border border-slate-300 dark:border-tbBorderDark rounded-xl text-slate-900 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-tbGold focus:outline-none">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -471,6 +542,39 @@
                     { name: "Стервятник 7", type: "flying", baseHp: 5100, lead: 1 },
                     { name: "Всадник На Льве 7", type: "cavalry", baseHp: 10200, lead: 2 }
                 ]
+            },
+            // Monster Tiers (M3 - M7)
+            monsters: {
+                M3: [
+                    { name: "Боевой Кабан 3", type: "beast", baseHp: 11700, lead: 6 },
+                    { name: "Каменная Горгулья 3", type: "giant", baseHp: 15600, lead: 8 },
+                    { name: "Водный Элементаль 3", type: "elemental", baseHp: 5700, lead: 3 },
+                    { name: "Изумрудный Дракон 3", type: "dragon", baseHp: 13550, lead: 7 }
+                ],
+                M4: [
+                    { name: "Медуза-Горгона 4", type: "beast", baseHp: 36000, lead: 10 },
+                    { name: "Многорукий Страж 4", type: "giant", baseHp: 39000, lead: 11 },
+                    { name: "Ледяной Феникс 4", type: "elemental", baseHp: 51000, lead: 15 },
+                    { name: "Магический Дракон 4", type: "dragon", baseHp: 45000, lead: 13 }
+                ],
+                M5: [
+                    { name: "Жуткая Мантикора 5", type: "beast", baseHp: 138000, lead: 22 },
+                    { name: "Двухголовый Огр 5", type: "giant", baseHp: 144000, lead: 23 },
+                    { name: "Пылающий Кентавр 5", type: "elemental", baseHp: 132000, lead: 21 },
+                    { name: "Пустынный Покоритель 5", type: "dragon", baseHp: 126000, lead: 20 }
+                ],
+                M6: [
+                    { name: "Повелитель Джунглей 6", type: "beast", baseHp: 390000, lead: 34 },
+                    { name: "Наездник На Тролле 6", type: "giant", baseHp: 330000, lead: 30 },
+                    { name: "Рубиновый Голем 6", type: "elemental", baseHp: 390000, lead: 35 },
+                    { name: "Кристаллический Дракон 6", type: "dragon", baseHp: 360000, lead: 33 }
+                ],
+                M7: [
+                    { name: "Древнее Чудовище 7", type: "beast", baseHp: 840000, lead: 41 },
+                    { name: "Колосс Разрушитель 7", type: "giant", baseHp: 870000, lead: 43 },
+                    { name: "Повелитель Ветра 7", type: "elemental", baseHp: 930000, lead: 45 },
+                    { name: "Чёрный Дракон 7", type: "dragon", baseHp: 900000, lead: 44 }
+                ]
             }
         };
 
@@ -478,10 +582,12 @@
         let state = {
             theme: 'dark',
             leadership: 100000,
+            dominance: 1000,
             hpStep: 0.2,
             roundMode: 'none',
             selectedGuards: ['G4', 'G5'],
             selectedSpecs: ['S5'],
+            selectedMonsters: [],
             enabledGuardTypes: ['melee', 'ranged', 'cavalry', 'flying'],
             enabledSpecTypes: ['melee', 'ranged', 'cavalry', 'flying'],
             bonuses: {
@@ -489,7 +595,11 @@
                 ranged: 0,
                 cavalry: 0,
                 flying: 0,
-                specs: 0
+                specs: 0,
+                beast: 0,
+                giant: 0,
+                elemental: 0,
+                dragon: 0
             }
         };
 
@@ -507,12 +617,15 @@
             
             totalLeadership: document.getElementById('totalLeadership'),
             remLeadership: document.getElementById('remLeadership'),
+            totalDominance: document.getElementById('totalDominance'),
+            remDominance: document.getElementById('remDominance'),
             hpStepPercent: document.getElementById('hpStepPercent'),
             roundNoBtn: document.getElementById('roundNoBtn'),
             roundYesBtn: document.getElementById('roundYesBtn'),
             
             guardsButtons: document.getElementById('guardsButtons'),
             specsButtons: document.getElementById('specsButtons'),
+            monstersButtons: document.getElementById('monstersButtons'),
 
             toggleGuardsTypesBtn: document.getElementById('toggleGuardsTypesBtn'),
             guardsTypesPanel: document.getElementById('guardsTypesPanel'),
@@ -529,6 +642,10 @@
             bonusCavalry: document.getElementById('bonusCavalry'),
             bonusFlying: document.getElementById('bonusFlying'),
             bonusSpecs: document.getElementById('bonusSpecs'),
+            bonusBeast: document.getElementById('bonusBeast'),
+            bonusGiant: document.getElementById('bonusGiant'),
+            bonusElemental: document.getElementById('bonusElemental'),
+            bonusDragon: document.getElementById('bonusDragon'),
             
             resultsList: document.getElementById('resultsList'),
             copyBtn: document.getElementById('copyBtn'),
@@ -555,7 +672,20 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     state = { ...state, ...parsed };
-                    if (state.bonuses.specs === undefined) state.bonuses.specs = 0;
+                    state.bonuses = {
+                        melee: 0,
+                        ranged: 0,
+                        cavalry: 0,
+                        flying: 0,
+                        specs: 0,
+                        beast: 0,
+                        giant: 0,
+                        elemental: 0,
+                        dragon: 0,
+                        ...(parsed.bonuses || {})
+                    };
+                    if (state.dominance === undefined) state.dominance = 1000;
+                    if (!Array.isArray(state.selectedMonsters)) state.selectedMonsters = [];
                     if (!state.enabledGuardTypes) state.enabledGuardTypes = ['melee', 'ranged', 'cavalry', 'flying'];
                     if (!state.enabledSpecTypes) state.enabledSpecTypes = ['melee', 'ranged', 'cavalry', 'flying'];
                     if (![0.2, 0.4, 0.6, 0.8, 1].includes(parseFloat(state.hpStep))) {
@@ -592,6 +722,7 @@
         // Sync inputs with state
         function syncInputsFromState() {
             el.totalLeadership.value = state.leadership;
+            el.totalDominance.value = state.dominance;
             el.hpStepPercent.value = String(state.hpStep);
 
             el.bonusMelee.value = state.bonuses.melee;
@@ -599,6 +730,10 @@
             el.bonusCavalry.value = state.bonuses.cavalry;
             el.bonusFlying.value = state.bonuses.flying;
             el.bonusSpecs.value = state.bonuses.specs;
+            el.bonusBeast.value = state.bonuses.beast;
+            el.bonusGiant.value = state.bonuses.giant;
+            el.bonusElemental.value = state.bonuses.elemental;
+            el.bonusDragon.value = state.bonuses.dragon;
         }
 
         // Update Rounding Toggle Buttons State
@@ -666,7 +801,7 @@
             });
         }
 
-        // Render Guard / Spec Toggle Buttons
+        // Render Guard / Spec / Monster Toggle Buttons
         function renderSelectors() {
             // Guards G1 - G7
             el.guardsButtons.innerHTML = '';
@@ -696,7 +831,6 @@
 
             // Specs S1 - S7
             el.specsButtons.innerHTML = '';
-            el.specsButtons.className = 'grid grid-cols-7 gap-1';
             for (let i = 1; i <= 7; i++) {
                 const key = 'S' + i;
                 const isSelected = state.selectedSpecs.includes(key);
@@ -719,6 +853,32 @@
                     calculateLadder();
                 };
                 el.specsButtons.appendChild(btn);
+            }
+
+            // Monsters M3 - M7
+            el.monstersButtons.innerHTML = '';
+            for (let i = 3; i <= 7; i++) {
+                const key = 'M' + i;
+                const isSelected = state.selectedMonsters.includes(key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `touch-btn py-2 text-xs font-bold rounded-xl border transition-all ${
+                    isSelected
+                        ? 'bg-tbGold text-slate-950 border-tbGold shadow-sm'
+                        : 'bg-white dark:bg-tbDarkCard text-slate-600 dark:text-slate-400 border-slate-200 dark:border-tbBorderDark hover:border-tbGold/50'
+                }`;
+                btn.textContent = key;
+                btn.onclick = () => {
+                    if (isSelected) {
+                        state.selectedMonsters = state.selectedMonsters.filter(k => k !== key);
+                    } else {
+                        state.selectedMonsters.push(key);
+                    }
+                    saveLocalStorage();
+                    renderSelectors();
+                    calculateLadder();
+                };
+                el.monstersButtons.appendChild(btn);
             }
         }
 
@@ -766,6 +926,10 @@
                 state.bonuses.cavalry = parseFloat(el.bonusCavalry.value) || 0;
                 state.bonuses.flying = parseFloat(el.bonusFlying.value) || 0;
                 state.bonuses.specs = parseFloat(el.bonusSpecs.value) || 0;
+                state.bonuses.beast = parseFloat(el.bonusBeast.value) || 0;
+                state.bonuses.giant = parseFloat(el.bonusGiant.value) || 0;
+                state.bonuses.elemental = parseFloat(el.bonusElemental.value) || 0;
+                state.bonuses.dragon = parseFloat(el.bonusDragon.value) || 0;
                 
                 saveLocalStorage();
                 closeAllDrawers();
@@ -774,6 +938,12 @@
 
             el.totalLeadership.oninput = () => {
                 state.leadership = Math.max(0, parseFloat(el.totalLeadership.value) || 0);
+                saveLocalStorage();
+                calculateLadder();
+            };
+
+            el.totalDominance.oninput = () => {
+                state.dominance = Math.max(0, parseFloat(el.totalDominance.value) || 0);
                 saveLocalStorage();
                 calculateLadder();
             };
@@ -839,132 +1009,227 @@
 
         function calculateLadder() {
             const availableLeadership = state.leadership;
-            if (availableLeadership <= 0) {
-                renderResults([], 0);
-                return;
-            }
+            const availableDominance = state.dominance;
 
-            let flatUnits = [];
-
-            // Collect selected guards
-            state.selectedGuards.forEach(g => {
-                const levelNum = parseInt(g.replace('G', ''));
-                const rawUnits = BASE_UNITS.guards[g] || [];
-                rawUnits
-                    .filter(u => state.enabledGuardTypes.includes(u.type))
-                    .forEach(u => {
-                        const bPercent = state.bonuses[u.type] || 0;
-                        flatUnits.push({
-                            ...u,
-                            tierId: g,
-                            levelNum: levelNum,
-                            typeGroup: 'guard',
-                            effectiveHp: u.baseHp * (1 + bPercent / 100)
-                        });
-                    });
-            });
-
-            // Collect selected specialists
-            state.selectedSpecs.forEach(s => {
-                const levelNum = parseInt(s.replace('S', ''));
-                const rawUnits = BASE_UNITS.specs[s] || [];
-                rawUnits
-                    .filter(u => state.enabledSpecTypes.includes(u.type))
-                    .forEach(u => {
-                        const bPercent = state.bonuses.specs || 0;
-                        flatUnits.push({
-                            ...u,
-                            tierId: s,
-                            levelNum: levelNum,
-                            typeGroup: 'spec',
-                            effectiveHp: u.baseHp * (1 + bPercent / 100)
-                        });
-                    });
-            });
-
-            if (flatUnits.length === 0) {
-                renderResults([], 0);
-                return;
-            }
-
-            // Single continuous HP chain from highest HP (dies first) to lowest HP (dies last):
-            // 1. Lower tier before higher tier (lower tier has higher HP)
-            // 2. Within same tier: specs before guards (specs have higher HP)
-            // 3. Within same tier & group: melee -> ranged -> cavalry -> flying
-            flatUnits.sort((a, b) => {
-                if (a.levelNum !== b.levelNum) return a.levelNum - b.levelNum;
-                if (a.typeGroup !== b.typeGroup) return a.typeGroup === 'spec' ? -1 : 1;
-                return (TYPE_PRIORITY[a.type] ?? 99) - (TYPE_PRIORITY[b.type] ?? 99);
-            });
-
-            const stepMult = 1 + (state.hpStep / 100);
-            let ratio = 1.0;
-            let totalLeadPerHpBase = 0;
-
-            flatUnits.forEach((u, idx) => {
-                if (idx > 0) {
-                    ratio /= stepMult;
-                }
-                u.unitHpRatio = ratio;
-                totalLeadPerHpBase += (u.unitHpRatio * u.lead) / u.effectiveHp;
-            });
-
-            if (totalLeadPerHpBase <= 0) {
-                renderResults([], 0);
-                return;
-            }
-
-            const hBase = availableLeadership / totalLeadPerHpBase;
-            let rawList = flatUnits.map(u => {
-                const unitTargetHp = hBase * u.unitHpRatio;
-                return {
-                    name: u.name,
-                    tierId: u.tierId,
-                    typeGroup: u.typeGroup,
-                    levelNum: u.levelNum,
-                    exactCount: unitTargetHp / u.effectiveHp,
-                    leadCost: u.lead,
-                    effectiveHp: u.effectiveHp
-                };
-            });
-
-            // Sort according to custom UNIT_ORDER array
-            rawList.sort((a, b) => getUnitSortIndex(a.name) - getUnitSortIndex(b.name));
-
-            const roundMode = state.roundMode;
-            let finalUnits = [];
+            let normalUnits = [];
             let usedLeadership = 0;
+            let minNormalStackHp = Infinity;
 
-            rawList.forEach(item => {
-                let count = item.exactCount;
-                if (roundMode === '10') {
-                    count = Math.floor(count / 10) * 10;
-                } else {
-                    count = Math.floor(count);
-                }
+            // 1. Guards & Specialists Calculation
+            if (availableLeadership > 0) {
+                let flatUnits = [];
 
-                if (count < 1 && item.exactCount >= 1) count = 1;
-                if (count < 0) count = 0;
-
-                const totalLead = count * item.leadCost;
-                const totalHp = count * item.effectiveHp;
-
-                usedLeadership += totalLead;
-
-                finalUnits.push({
-                    name: item.name,
-                    tierId: item.tierId,
-                    typeGroup: item.typeGroup,
-                    count: count,
-                    totalLead: totalLead,
-                    totalHp: Math.round(totalHp)
+                state.selectedGuards.forEach(g => {
+                    const levelNum = parseInt(g.replace('G', ''));
+                    const rawUnits = BASE_UNITS.guards[g] || [];
+                    rawUnits
+                        .filter(u => state.enabledGuardTypes.includes(u.type))
+                        .forEach(u => {
+                            const bPercent = state.bonuses[u.type] || 0;
+                            flatUnits.push({
+                                ...u,
+                                tierId: g,
+                                levelNum: levelNum,
+                                typeGroup: 'guard',
+                                effectiveHp: u.baseHp * (1 + bPercent / 100)
+                            });
+                        });
                 });
-            });
+
+                state.selectedSpecs.forEach(s => {
+                    const levelNum = parseInt(s.replace('S', ''));
+                    const rawUnits = BASE_UNITS.specs[s] || [];
+                    rawUnits
+                        .filter(u => state.enabledSpecTypes.includes(u.type))
+                        .forEach(u => {
+                            const bPercent = state.bonuses.specs || 0;
+                            flatUnits.push({
+                                ...u,
+                                tierId: s,
+                                levelNum: levelNum,
+                                typeGroup: 'spec',
+                                effectiveHp: u.baseHp * (1 + bPercent / 100)
+                            });
+                        });
+                });
+
+                if (flatUnits.length > 0) {
+                    flatUnits.sort((a, b) => {
+                        if (a.levelNum !== b.levelNum) return a.levelNum - b.levelNum;
+                        if (a.typeGroup !== b.typeGroup) return a.typeGroup === 'spec' ? -1 : 1;
+                        return (TYPE_PRIORITY[a.type] ?? 99) - (TYPE_PRIORITY[b.type] ?? 99);
+                    });
+
+                    const stepMult = 1 + (state.hpStep / 100);
+                    let ratio = 1.0;
+                    let totalLeadPerHpBase = 0;
+
+                    flatUnits.forEach((u, idx) => {
+                        if (idx > 0) {
+                            ratio /= stepMult;
+                        }
+                        u.unitHpRatio = ratio;
+                        totalLeadPerHpBase += (u.unitHpRatio * u.lead) / u.effectiveHp;
+                    });
+
+                    if (totalLeadPerHpBase > 0) {
+                        const hBase = availableLeadership / totalLeadPerHpBase;
+                        let rawList = flatUnits.map(u => {
+                            const unitTargetHp = hBase * u.unitHpRatio;
+                            return {
+                                name: u.name,
+                                tierId: u.tierId,
+                                typeGroup: u.typeGroup,
+                                levelNum: u.levelNum,
+                                exactCount: unitTargetHp / u.effectiveHp,
+                                leadCost: u.lead,
+                                effectiveHp: u.effectiveHp
+                            };
+                        });
+
+                        rawList.sort((a, b) => getUnitSortIndex(a.name) - getUnitSortIndex(b.name));
+
+                        const roundMode = state.roundMode;
+                        rawList.forEach(item => {
+                            let count = item.exactCount;
+                            if (roundMode === '10') {
+                                count = Math.floor(count / 10) * 10;
+                            } else {
+                                count = Math.floor(count);
+                            }
+
+                            if (count < 1 && item.exactCount >= 1) count = 1;
+                            if (count < 0) count = 0;
+
+                            const totalLead = count * item.leadCost;
+                            const totalHp = Math.round(count * item.effectiveHp);
+
+                            usedLeadership += totalLead;
+                            if (count > 0 && totalHp < minNormalStackHp) {
+                                minNormalStackHp = totalHp;
+                            }
+
+                            normalUnits.push({
+                                name: item.name,
+                                tierId: item.tierId,
+                                typeGroup: item.typeGroup,
+                                count: count,
+                                totalLead: totalLead,
+                                totalHp: totalHp
+                            });
+                        });
+                    }
+                }
+            }
+
+            // 2. Monsters Calculation (per-unit counts, proportional scaling, greedy top-up under guard ceiling)
+            let monsterUnits = [];
+            let usedDominance = 0;
+
+            if (availableDominance > 0 && state.selectedMonsters.length > 0) {
+                const sortedMonsterTiers = [...state.selectedMonsters]
+                    .filter(m => BASE_UNITS.monsters[m])
+                    .sort((a, b) => parseInt(a.replace('M', '')) - parseInt(b.replace('M', '')));
+
+                if (sortedMonsterTiers.length > 0) {
+                    const hasGuardAnchor = Number.isFinite(minNormalStackHp) && minNormalStackHp > 0;
+                    const guardCeilingHp = hasGuardAnchor ? minNormalStackHp * 0.995 : Infinity;
+
+                    let entries = [];
+                    sortedMonsterTiers.forEach(tierId => {
+                        const levelNum = parseInt(tierId.replace('M', ''));
+                        BASE_UNITS.monsters[tierId].forEach(u => {
+                            const bPercent = state.bonuses[u.type] || 0;
+                            const effectiveHp = u.baseHp * (1 + bPercent / 100);
+                            entries.push({
+                                name: u.name,
+                                tierId,
+                                levelNum,
+                                typeGroup: 'monster',
+                                leadCost: u.lead,
+                                effectiveHp,
+                                count: 0
+                            });
+                        });
+                    });
+
+                    // Initial per-unit count: respect guard ceiling if present, otherwise equal dominance share
+                    const totalDomCost = entries.reduce((sum, e) => sum + e.leadCost, 0);
+                    entries.forEach(e => {
+                        if (hasGuardAnchor) {
+                            e.count = Math.max(0, Math.floor(guardCeilingHp / e.effectiveHp));
+                        } else if (totalDomCost > 0) {
+                            const share = availableDominance * (e.leadCost / totalDomCost);
+                            e.count = Math.max(0, Math.floor(share / e.leadCost));
+                        }
+                    });
+
+                    // Scale down proportionally if total dominance exceeds availableDominance
+                    let currentDom = entries.reduce((sum, e) => sum + e.count * e.leadCost, 0);
+                    if (currentDom > availableDominance && currentDom > 0) {
+                        const scale = availableDominance / currentDom;
+                        entries.forEach(e => {
+                            e.count = Math.floor(e.count * scale);
+                        });
+                        currentDom = entries.reduce((sum, e) => sum + e.count * e.leadCost, 0);
+                    }
+
+                    // Greedy per-unit top-up for remaining dominance while respecting guard ceiling
+                    let added = true;
+                    while (added) {
+                        added = false;
+                        const order = [...entries].sort((a, b) => (a.count * a.effectiveHp) - (b.count * b.effectiveHp));
+                        for (let i = 0; i < order.length; i++) {
+                            const e = order[i];
+                            const nextHp = (e.count + 1) * e.effectiveHp;
+                            const nextDom = currentDom + e.leadCost;
+                            if (nextDom <= availableDominance && (!hasGuardAnchor || nextHp <= guardCeilingHp)) {
+                                e.count += 1;
+                                currentDom = nextDom;
+                                added = true;
+                            }
+                        }
+                    }
+
+                    // Group by level descending (M7 -> M3) for bottom-up display, and within each tier sort by totalHp ascending
+                    const tiersDesc = [...sortedMonsterTiers].reverse();
+                    tiersDesc.forEach(tierId => {
+                        const tierResults = entries
+                            .filter(e => e.tierId === tierId)
+                            .map(e => {
+                                const totalLead = e.count * e.leadCost;
+                                const totalHp = Math.round(e.count * e.effectiveHp);
+                                return {
+                                    name: e.name,
+                                    tierId: e.tierId,
+                                    typeGroup: 'monster',
+                                    levelNum: e.levelNum,
+                                    count: e.count,
+                                    totalLead: totalLead,
+                                    totalHp: totalHp,
+                                    effectiveHp: e.effectiveHp
+                                };
+                            })
+                            .sort((a, b) => {
+                                if (a.totalHp !== b.totalHp) return a.totalHp - b.totalHp;
+                                return a.effectiveHp - b.effectiveHp;
+                            });
+
+                        tierResults.forEach(item => {
+                            usedDominance += item.totalLead;
+                            monsterUnits.push(item);
+                        });
+                    });
+                }
+            }
 
             const remainingLeadership = Math.max(0, availableLeadership - usedLeadership);
-            currentCalculatedList = finalUnits;
+            const remainingDominance = Math.max(0, availableDominance - usedDominance);
 
-            renderResults(finalUnits, remainingLeadership);
+            // Monsters above Guards & Specialists (bottom-up order across the whole ladder)
+            currentCalculatedList = [...monsterUnits, ...normalUnits];
+
+            renderResults(currentCalculatedList, remainingLeadership, remainingDominance);
         }
 
         // Format helper
@@ -973,8 +1238,9 @@
         }
 
         // Render Results to UI
-        function renderResults(units, remainingLead) {
+        function renderResults(units, remainingLead, remainingDom) {
             el.remLeadership.value = formatNum(remainingLead);
+            el.remDominance.value = formatNum(remainingDom);
             el.resultsList.innerHTML = '';
 
             if (!units || units.length === 0) {
@@ -982,7 +1248,7 @@
                     <div class="p-8 text-center bg-slate-50 dark:bg-tbDarkInput rounded-2xl border border-dashed border-slate-300 dark:border-tbBorderDark">
                         <i class="fa-solid fa-triangle-exclamation text-amber-500 text-2xl mb-2"></i>
                         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                            Выберите уровень гвардейцев или специалистов для расчета
+                            Выберите уровень гвардейцев, специалистов или монстров для расчета
                         </p>
                     </div>
                 `;
@@ -991,16 +1257,26 @@
 
             units.forEach(u => {
                 const isSpec = u.typeGroup === 'spec';
-                const cardBgClass = isSpec
-                    ? 'bg-slate-200/80 dark:bg-[#16181f] border-slate-300/90 dark:border-[#2c303d]'
-                    : 'bg-slate-50 dark:bg-tbDarkInput border-slate-200 dark:border-tbBorderDark';
+                const isMonster = u.typeGroup === 'monster';
+
+                const cardBgClass = isMonster
+                    ? 'bg-amber-50/70 dark:bg-[#231d19] border-amber-200/80 dark:border-[#4a3728]'
+                    : isSpec
+                        ? 'bg-slate-200/80 dark:bg-[#16181f] border-slate-300/90 dark:border-[#2c303d]'
+                        : 'bg-slate-50 dark:bg-tbDarkInput border-slate-200 dark:border-tbBorderDark';
+
+                const badgeClass = isMonster
+                    ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                    : 'bg-tbGold/20 text-tbGold';
+
+                const costIcon = isMonster ? 'fa-skull' : 'fa-crown';
 
                 const card = document.createElement('div');
                 card.className = `${cardBgClass} p-3 rounded-xl border flex items-center justify-between shadow-sm hover:border-tbGold/40 transition-all`;
                 
                 card.innerHTML = `
                     <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-lg bg-tbGold/20 text-tbGold flex items-center justify-center font-black text-xs">
+                        <div class="w-8 h-8 rounded-lg ${badgeClass} flex items-center justify-center font-black text-xs">
                             ${u.tierId}
                         </div>
                         <div>
@@ -1018,7 +1294,7 @@
                             ${formatNum(u.count)}
                         </div>
                         <div class="text-[10px] text-slate-400 font-medium">
-                            <i class="fa-solid fa-crown text-[9px] mr-0.5"></i>${formatNum(u.totalLead)}
+                            <i class="fa-solid ${costIcon} text-[9px] mr-0.5"></i>${formatNum(u.totalLead)}
                         </div>
                     </div>
                 `;
@@ -1035,10 +1311,10 @@
             }
 
             const tabWidth = 4;
-            const longestLabel = "Элитный Арбалетчик 7:";
+            const longestLabel = "Кристаллический Дракон 6:";
             const targetCol = Math.ceil((longestLabel.length + 1) / tabWidth) * tabWidth;
 
-            let textLines = [`⚔️ Лесенка Total Battle (${formatNum(state.leadership)} лид.):`];
+            let textLines = [`⚔️ Лесенка Total Battle (${formatNum(state.leadership)} лид. / ${formatNum(state.dominance)} прев.):`];
             nonZeroUnits.forEach(u => {
                 const label = `${u.name}:`;
                 const nextStop = Math.ceil((label.length + 1) / tabWidth) * tabWidth;
